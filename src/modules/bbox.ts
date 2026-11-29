@@ -12,14 +12,9 @@ export interface GeoPoint {
  * @param {BBox} bboxContainer The BBox container
  * @return {boolean} Whether the BBox is inside the other BBox
  */
-export function isBBoxInsideBBox(
-  bboxToCheck: BBox,
-  bboxContainer: BBox,
-): boolean {
-  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] =
-    bboxContainer;
-  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] =
-    bboxToCheck;
+export function isBBoxInsideBBox(bboxToCheck: BBox, bboxContainer: BBox): boolean {
+  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] = bboxContainer;
+  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] = bboxToCheck;
 
   return (
     containerMinLon <= toCheckMinLon &&
@@ -56,10 +51,5 @@ export function doBBoxesIntersect(a: BBox, b: BBox) {
   const [aMinLon, aMinLat, aMaxLon, aMaxLat] = a;
   const [bMinLon, bMinLat, bMaxLon, bMaxLat] = b;
 
-  return (
-    aMinLon <= bMaxLon &&
-    aMaxLon >= bMinLon &&
-    aMinLat <= bMaxLat &&
-    aMaxLat >= bMinLat
-  );
+  return aMinLon <= bMaxLon && aMaxLon >= bMinLon && aMinLat <= bMaxLat && aMaxLat >= bMinLat;
 }

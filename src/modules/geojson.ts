@@ -1,7 +1,7 @@
-import type { Feature, GeoJsonProperties, Polygon, GeoJSON } from 'geojson';
-import turfBBox from '@turf/bbox';
-import type { BBox } from './bbox';
-import { BBoxToCorners, checkBBox, latLonToLonLat } from './helpers';
+import type { Feature, GeoJsonProperties, Polygon, GeoJSON } from "geojson";
+import turfBBox from "@turf/bbox";
+import type { BBox } from "./bbox";
+import { BBoxToCorners, checkBBox, latLonToLonLat } from "./helpers";
 
 export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
   checkBBox(bbox);
@@ -9,7 +9,7 @@ export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
   const { sw, se, nw, ne } = BBoxToCorners(bbox);
 
   return {
-    type: 'Polygon',
+    type: "Polygon",
     coordinates: [[sw, nw, ne, se, sw].map((d) => latLonToLonLat(d))],
   };
 }
@@ -19,7 +19,7 @@ export function BBoxToGeoJSONFeature(
   properties: GeoJsonProperties = {},
 ): Feature<Polygon> {
   return {
-    type: 'Feature',
+    type: "Feature",
     geometry: BBoxToGeoJSONPolygon(bbox),
     properties,
   };
