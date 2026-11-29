@@ -1,6 +1,6 @@
-import Formatter from 'string-object-formatter';
-import type { BBox } from './bbox';
-import { BBoxToCorners, checkBBox, enforceLonLatCorners } from './helpers';
+import Formatter from "string-object-formatter";
+import type { BBox } from "./bbox";
+import { BBoxToCorners, checkBBox, enforceLonLatCorners } from "./helpers";
 
 /**
  * Gets a SQL sentence to use to filter a BBox
@@ -11,18 +11,14 @@ import { BBoxToCorners, checkBBox, enforceLonLatCorners } from './helpers';
  * @param  {string} longitudeCol The longitude column name
  * @return {string} The SQL sentence
  */
-export function getBBoxSQLSentence(
-  bbox: BBox,
-  latitudeCol: string,
-  longitudeCol: string,
-): string {
+export function getBBoxSQLSentence(bbox: BBox, latitudeCol: string, longitudeCol: string): string {
   checkBBox(bbox);
 
   const [minLon, minLat, maxLon, maxLat] = bbox;
-  const formatter = new Formatter('{{', '}}');
+  const formatter = new Formatter("{{", "}}");
 
   return formatter.format(
-    'AND {{latitudeCol}} <= {{maxLat}} AND {{latitudeCol}} >= {{minLat}} AND {{longitudeCol}} <= {{maxLon}} AND {{longitudeCol}} >= {{minLon}}',
+    "AND {{latitudeCol}} <= {{maxLat}} AND {{latitudeCol}} >= {{minLat}} AND {{longitudeCol}} <= {{maxLon}} AND {{longitudeCol}} >= {{minLon}}",
     {
       latitudeCol,
       longitudeCol,
