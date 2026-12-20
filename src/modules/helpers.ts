@@ -1,4 +1,4 @@
-import type { BBox } from './bbox';
+import type { BBox } from './bbox.ts';
 
 /**
  * Converts lat lon array to lon lat array
@@ -7,7 +7,7 @@ import type { BBox } from './bbox';
  * @return {number[]} [lon, lat] array
  */
 export function latLonToLonLat(array: number[]): number[] {
-  return JSON.parse(JSON.stringify(array)).reverse();
+  return [...array].reverse();
 }
 
 /**
@@ -23,10 +23,14 @@ export function checkBBox(bbox: BBox | number[]): void {
     throw new Error('BBox should be an array');
   }
 
-  if (Array.isArray(bbox) && bbox.length !== bboxLength) {
-    throw new Error(
-      'BBox should have 4 coordinates [minLon, minLat, maxLon, maxLat]',
-    );
+  if (bbox.length !== bboxLength) {
+    throw new Error('BBox should have 4 coordinates [minLon, minLat, maxLon, maxLat]');
+  }
+
+  for (let i = 0; i < bboxLength; i++) {
+    if (typeof bbox[i] !== 'number' || !Number.isFinite(bbox[i])) {
+      throw new Error('BBox coordinates should be finite numbers');
+    }
   }
 }
 

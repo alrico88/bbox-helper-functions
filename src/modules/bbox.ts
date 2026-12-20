@@ -5,6 +5,19 @@ export interface GeoPoint {
   longitude: number;
 }
 
+type LonRange = [number, number];
+
+function splitLonRanges(minLon: number, maxLon: number): LonRange[] {
+  if (minLon <= maxLon) {
+    return [[minLon, maxLon]];
+  }
+
+  return [
+    [minLon, 180],
+    [-180, maxLon],
+  ];
+}
+
 /**
  * Checks if a BBox is completely contained in another BBox
  *
@@ -12,20 +25,21 @@ export interface GeoPoint {
  * @param {BBox} bboxContainer The BBox container
  * @return {boolean} Whether the BBox is inside the other BBox
  */
-export function isBBoxInsideBBox(
-  bboxToCheck: BBox,
-  bboxContainer: BBox,
-): boolean {
-  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] =
-    bboxContainer;
-  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] =
-    bboxToCheck;
+export function isBBoxInsideBBox(bboxToCheck: BBox, bboxContainer: BBox): boolean {
+  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] = bboxContainer;
+  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] = bboxToCheck;
 
-  return (
-    containerMinLon <= toCheckMinLon &&
-    containerMinLat <= toCheckMinLat &&
-    containerMaxLon >= toCheckMaxLon &&
-    containerMaxLat >= toCheckMaxLat
+  const isLatitudeOK = containerMinLat <= toCheckMinLat && containerMaxLat >= toCheckMaxLat;
+
+  if (!isLatitudeOK) {
+    return false;
+  }
+
+  const containerRanges = splitLonRanges(containerMinLon, containerMaxLon);
+  const toCheckRanges = splitLonRanges(toCheckMinLon, toCheckMaxLon);
+
+  return toCheckRanges.every(([tMin, tMax]) =>
+    containerRanges.some(([cMin, cMax]) => cMin <= tMin && cMax >= tMax)
   );
 }
 
@@ -40,7 +54,10 @@ export function isPointInsideBBox(point: GeoPoint, bbox: BBox): boolean {
   const { latitude, longitude } = point;
   const [minLon, minLat, maxLon, maxLat] = bbox;
   const isLatitudeOK = latitude >= minLat && latitude <= maxLat;
-  const isLongitudeOK = longitude >= minLon && longitude <= maxLon;
+  const isLongitudeOK =
+    minLon <= maxLon
+      ? longitude >= minLon && longitude <= maxLon
+      : longitude >= minLon || longitude <= maxLon;
 
   return isLatitudeOK && isLongitudeOK;
 }
@@ -52,14 +69,18 @@ export function isPointInsideBBox(point: GeoPoint, bbox: BBox): boolean {
  * @param {BBox} b Another BBox
  * @return {boolean}
  */
-export function doBBoxesIntersect(a: BBox, b: BBox) {
+export function doBBoxesIntersect(a: BBox, b: BBox): boolean {
   const [aMinLon, aMinLat, aMaxLon, aMaxLat] = a;
   const [bMinLon, bMinLat, bMaxLon, bMaxLat] = b;
 
-  return (
-    aMinLon <= bMaxLon &&
-    aMaxLon >= bMinLon &&
-    aMinLat <= bMaxLat &&
-    aMaxLat >= bMinLat
+  if (aMinLat > bMaxLat || aMaxLat < bMinLat) {
+    return false;
+  }
+
+  const aRanges = splitLonRanges(aMinLon, aMaxLon);
+  const bRanges = splitLonRanges(bMinLon, bMaxLon);
+
+  return aRanges.some(([aMin, aMax]) =>
+    bRanges.some(([bMin, bMax]) => aMin <= bMax && aMax >= bMin)
   );
 }
