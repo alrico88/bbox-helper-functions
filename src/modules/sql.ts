@@ -40,7 +40,9 @@ export function getBBoxSQLSentence(bbox: BBox, latitudeCol: string, longitudeCol
 export function getBBoxPostGISSentence(bbox: BBox): string {
   checkBBox(bbox);
 
-  const { sw, se, nw, ne } = enforceLonLatCorners(BBoxToCorners(bbox));
+  const [minLon, minLat, maxLon, maxLat] = bbox;
+  const unwrappedBBox: BBox = [minLon, minLat, maxLon < minLon ? maxLon + 360 : maxLon, maxLat];
+  const { sw, se, nw, ne } = enforceLonLatCorners(BBoxToCorners(unwrappedBBox));
   const toPoint = ([lon, lat]: [number, number]): string =>
     `ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326)`;
 

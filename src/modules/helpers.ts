@@ -27,8 +27,10 @@ export function checkBBox(bbox: BBox | number[]): void {
     throw new Error('BBox should have 4 coordinates [minLon, minLat, maxLon, maxLat]');
   }
 
-  if (!bbox.every((value) => Number.isFinite(value))) {
-    throw new Error('BBox coordinates should be finite numbers');
+  for (let i = 0; i < bboxLength; i++) {
+    if (typeof bbox[i] !== 'number' || !Number.isFinite(bbox[i])) {
+      throw new Error('BBox coordinates should be finite numbers');
+    }
   }
 }
 

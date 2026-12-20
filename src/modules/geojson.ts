@@ -1,12 +1,14 @@
 import type { Feature, GeoJsonProperties, Polygon, GeoJSON } from 'geojson';
-import turfBBox from '@turf/bbox';
+import { bbox as turfBBox } from '@turf/bbox';
 import type { BBox } from './bbox.ts';
 import { BBoxToCorners, checkBBox, latLonToLonLat } from './helpers.ts';
 
 export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
   checkBBox(bbox);
 
-  const { sw, se, nw, ne } = BBoxToCorners(bbox);
+  const [minLon, minLat, maxLon, maxLat] = bbox;
+  const unwrappedBBox: BBox = [minLon, minLat, maxLon < minLon ? maxLon + 360 : maxLon, maxLat];
+  const { sw, se, nw, ne } = BBoxToCorners(unwrappedBBox);
 
   return {
     type: 'Polygon',

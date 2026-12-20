@@ -309,6 +309,28 @@ describe('Testing BBoxHelper methods', () => {
     expect(doBBoxesIntersect(antimeridian, [-179, -5, -175, 5])).toBe(true);
     expect(doBBoxesIntersect(antimeridian, [0, -5, 10, 5])).toBe(false);
     expect(doBBoxesIntersect(antimeridian, [175, -5, -160, 5])).toBe(true);
+
+    expect(BBoxToGeoJSONPolygon(antimeridian)).toStrictEqual({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [170, -10],
+          [190, -10],
+          [190, 10],
+          [170, 10],
+          [170, -10],
+        ],
+      ],
+    });
+    expect(getBBoxPostGISSentence(antimeridian)).toBe(
+      'ST_MakePolygon(ST_MakeLine(ARRAY[ST_SetSRID(ST_MakePoint(170, -10), 4326), ST_SetSRID(ST_MakePoint(190, -10), 4326), ST_SetSRID(ST_MakePoint(190, 10), 4326), ST_SetSRID(ST_MakePoint(170, 10), 4326), ST_SetSRID(ST_MakePoint(170, -10), 4326)]))'
+    );
+  });
+
+  test('checkBBox rejects sparse arrays', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [1, 2, , 4] as unknown as BBox;
+    expect(() => checkBBox(sparse)).toThrow('BBox coordinates should be finite numbers');
   });
 });
 
