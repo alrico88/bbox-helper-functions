@@ -1,8 +1,8 @@
 import { convertToWK, parseFromWK } from 'wkt-parser-helper';
 import turfBBox from '@turf/bbox';
-import { BBoxToGeoJSONPolygon } from './geojson';
-import { checkBBox } from './helpers';
-import type { BBox } from './bbox';
+import { BBoxToGeoJSONPolygon } from './geojson.ts';
+import { checkBBox } from './helpers.ts';
+import type { BBox } from './bbox.ts';
 
 /**
  * Converts a BBox to WKT

@@ -1,4 +1,4 @@
-import type { BBox } from './bbox';
+import type { BBox } from './bbox.ts';
 
 /**
  * Converts lat lon array to lon lat array
@@ -24,9 +24,7 @@ export function checkBBox(bbox: BBox | number[]): void {
   }
 
   if (bbox.length !== bboxLength) {
-    throw new Error(
-      'BBox should have 4 coordinates [minLon, minLat, maxLon, maxLat]',
-    );
+    throw new Error('BBox should have 4 coordinates [minLon, minLat, maxLon, maxLat]');
   }
 
   if (!bbox.every((value) => Number.isFinite(value))) {

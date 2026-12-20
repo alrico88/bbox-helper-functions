@@ -25,17 +25,11 @@ function splitLonRanges(minLon: number, maxLon: number): LonRange[] {
  * @param {BBox} bboxContainer The BBox container
  * @return {boolean} Whether the BBox is inside the other BBox
  */
-export function isBBoxInsideBBox(
-  bboxToCheck: BBox,
-  bboxContainer: BBox,
-): boolean {
-  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] =
-    bboxContainer;
-  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] =
-    bboxToCheck;
+export function isBBoxInsideBBox(bboxToCheck: BBox, bboxContainer: BBox): boolean {
+  const [containerMinLon, containerMinLat, containerMaxLon, containerMaxLat] = bboxContainer;
+  const [toCheckMinLon, toCheckMinLat, toCheckMaxLon, toCheckMaxLat] = bboxToCheck;
 
-  const isLatitudeOK =
-    containerMinLat <= toCheckMinLat && containerMaxLat >= toCheckMaxLat;
+  const isLatitudeOK = containerMinLat <= toCheckMinLat && containerMaxLat >= toCheckMaxLat;
 
   if (!isLatitudeOK) {
     return false;
@@ -45,7 +39,7 @@ export function isBBoxInsideBBox(
   const toCheckRanges = splitLonRanges(toCheckMinLon, toCheckMaxLon);
 
   return toCheckRanges.every(([tMin, tMax]) =>
-    containerRanges.some(([cMin, cMax]) => cMin <= tMin && cMax >= tMax),
+    containerRanges.some(([cMin, cMax]) => cMin <= tMin && cMax >= tMax)
   );
 }
 
@@ -87,6 +81,6 @@ export function doBBoxesIntersect(a: BBox, b: BBox): boolean {
   const bRanges = splitLonRanges(bMinLon, bMaxLon);
 
   return aRanges.some(([aMin, aMax]) =>
-    bRanges.some(([bMin, bMax]) => aMin <= bMax && aMax >= bMin),
+    bRanges.some(([bMin, bMax]) => aMin <= bMax && aMax >= bMin)
   );
 }

@@ -1,7 +1,7 @@
 import type { Feature, GeoJsonProperties, Polygon, GeoJSON } from 'geojson';
 import turfBBox from '@turf/bbox';
-import type { BBox } from './bbox';
-import { BBoxToCorners, checkBBox, latLonToLonLat } from './helpers';
+import type { BBox } from './bbox.ts';
+import { BBoxToCorners, checkBBox, latLonToLonLat } from './helpers.ts';
 
 export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
   checkBBox(bbox);
@@ -16,7 +16,7 @@ export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
 
 export function BBoxToGeoJSONFeature(
   bbox: BBox,
-  properties: GeoJsonProperties = {},
+  properties: GeoJsonProperties = {}
 ): Feature<Polygon> {
   return {
     type: 'Feature',

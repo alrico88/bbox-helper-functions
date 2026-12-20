@@ -1,7 +1,7 @@
-import { Accessors } from '../models/Accessors';
-import type { BBoxAsObject } from '../models/BBoxAsObject';
-import type { DatasetOptions } from '../models/DatasetOptions';
-import type { BBox } from './bbox';
+import { Accessors } from '../models/Accessors.ts';
+import type { BBoxAsObject } from '../models/BBoxAsObject.ts';
+import type { DatasetOptions } from '../models/DatasetOptions.ts';
+import type { BBox } from './bbox.ts';
 
 class DefaultDatasetOptions<T> implements DatasetOptions<T> {
   public latitudeProp: string;
@@ -24,7 +24,7 @@ class DefaultDatasetOptions<T> implements DatasetOptions<T> {
  */
 export function getDatasetBBox<T>(
   dataset: T[],
-  datasetOptions: DatasetOptions<T> = new DefaultDatasetOptions(),
+  datasetOptions: DatasetOptions<T> = new DefaultDatasetOptions()
 ): BBox {
   const accessors = new Accessors(datasetOptions);
 
@@ -70,12 +70,7 @@ export function getDatasetBBox<T>(
   }
 
   if (initializer !== null) {
-    return [
-      initializer.minLon,
-      initializer.minLat,
-      initializer.maxLon,
-      initializer.maxLat,
-    ];
+    return [initializer.minLon, initializer.minLat, initializer.maxLon, initializer.maxLat];
   }
 
   const defaultLon = 180;

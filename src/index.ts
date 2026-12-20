@@ -4,15 +4,11 @@ export {
   isPointInsideBBox,
   isBBoxInsideBBox,
   doBBoxesIntersect,
-} from './modules/bbox';
-export { getGeohashBBox, getGeohashesInBBox } from './modules/geohash';
-export {
-  BBoxToGeoJSONFeature,
-  BBoxToGeoJSONPolygon,
-  getGeoJSONBBox,
-} from './modules/geojson';
-export { BBoxToCorners, type Corners, type Coord } from './modules/helpers';
-export { getBBoxSQLSentence, getBBoxPostGISSentence } from './modules/sql';
-export { BBoxToWKT, getWKTBBox } from './modules/wk';
-export { getDatasetBBox } from './modules/datasets';
-export type { DatasetOptions, AccessorFunction } from './models/DatasetOptions';
+} from './modules/bbox.ts';
+export { getGeohashBBox, getGeohashesInBBox } from './modules/geohash.ts';
+export { BBoxToGeoJSONFeature, BBoxToGeoJSONPolygon, getGeoJSONBBox } from './modules/geojson.ts';
+export { BBoxToCorners, type Corners, type Coord } from './modules/helpers.ts';
+export { getBBoxSQLSentence, getBBoxPostGISSentence } from './modules/sql.ts';
+export { BBoxToWKT, getWKTBBox } from './modules/wk.ts';
+export { getDatasetBBox } from './modules/datasets.ts';
+export type { DatasetOptions, AccessorFunction } from './models/DatasetOptions.ts';
