@@ -1,6 +1,6 @@
 {
   "name": "bbox-helper-functions",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "description": "Helper functions to convert BBoxes to multiple formats",
   "keywords": [
     "GeoJSON",
