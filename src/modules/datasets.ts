@@ -28,46 +28,56 @@ export function getDatasetBBox<T>(
 ): BBox {
   const accessors = new Accessors(datasetOptions);
 
-  if (dataset.length > 0) {
-    const firstElement = 0;
-    const initLon = accessors.longitude(dataset[firstElement]);
-    const initLat = accessors.latitude(dataset[firstElement]);
+  let initializer: BBoxAsObject | null = null;
 
-    const initializer: BBoxAsObject = {
-      minLat: initLat,
-      minLon: initLon,
-      maxLat: initLat,
-      maxLon: initLon,
-    };
+  for (const item of dataset) {
+    if (item == null) {
+      continue;
+    }
 
-    const { minLat, minLon, maxLat, maxLon } = dataset.reduce(
-      (agg: BBoxAsObject, item) => {
-        const latitude = accessors.latitude(item);
-        const longitude = accessors.longitude(item);
+    const latitude = accessors.latitude(item);
+    const longitude = accessors.longitude(item);
 
-        if (latitude < agg.minLat) {
-          agg.minLat = latitude;
-        }
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      continue;
+    }
 
-        if (longitude < agg.minLon) {
-          agg.minLon = longitude;
-        }
+    if (initializer === null) {
+      initializer = {
+        minLat: latitude,
+        minLon: longitude,
+        maxLat: latitude,
+        maxLon: longitude,
+      };
+      continue;
+    }
 
-        if (latitude > agg.maxLat) {
-          agg.maxLat = latitude;
-        }
+    if (latitude < initializer.minLat) {
+      initializer.minLat = latitude;
+    }
 
-        if (longitude > agg.maxLon) {
-          agg.maxLon = longitude;
-        }
+    if (longitude < initializer.minLon) {
+      initializer.minLon = longitude;
+    }
 
-        return agg;
-      },
-      initializer,
-    );
+    if (latitude > initializer.maxLat) {
+      initializer.maxLat = latitude;
+    }
 
-    return [minLon, minLat, maxLon, maxLat];
+    if (longitude > initializer.maxLon) {
+      initializer.maxLon = longitude;
+    }
   }
+
+  if (initializer !== null) {
+    return [
+      initializer.minLon,
+      initializer.minLat,
+      initializer.maxLon,
+      initializer.maxLat,
+    ];
+  }
+
   const defaultLon = 180;
   const defaultLat = 90;
 

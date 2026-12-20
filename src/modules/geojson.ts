@@ -10,7 +10,7 @@ export function BBoxToGeoJSONPolygon(bbox: BBox): Polygon {
 
   return {
     type: 'Polygon',
-    coordinates: [[sw, nw, ne, se, sw].map((d) => latLonToLonLat(d))],
+    coordinates: [[sw, se, ne, nw, sw].map((d) => latLonToLonLat(d))],
   };
 }
 

@@ -31,9 +31,9 @@ const asPolygon: Polygon = {
   coordinates: [
     [
       [minLon, minLat],
-      [minLon, maxLat],
-      [maxLon, maxLat],
       [maxLon, minLat],
+      [maxLon, maxLat],
+      [minLon, maxLat],
       [minLon, minLat],
     ],
   ],
@@ -85,17 +85,17 @@ describe('Testing BBoxHelper methods', () => {
     expect(asCorners).toStrictEqual(bboxCorners);
   });
 
-  test('Converting BBox to WKT should return the same representation as a polygon with 5 coordinates, sw, nw, ne, se, and sw again', () => {
+  test('Converting BBox to WKT should return the same representation as a polygon with 5 coordinates, sw, se, ne, nw, and sw again', () => {
     const asCorners = BBoxToWKT(testBBox);
 
     expect(asCorners).toStrictEqual(convertToWK(asPolygon));
   });
 
-  test('Converting BBox to GeoJSON polygon should return a polygon with 5 coordinates, sw, nw, ne, se, and sw again', () => {
+  test('Converting BBox to GeoJSON polygon should return a polygon with 5 coordinates, sw, se, ne, nw, and sw again', () => {
     const polygon = BBoxToGeoJSONPolygon(testBBox);
     expect(polygon).toStrictEqual(asPolygon);
   });
-  test('Converting BBox to GeoJSON feature should return a Feature GeoJSON, with a geometry with 5 coordinates, sw, nw, ne, se, and sw again and the embedded properties object', () => {
+  test('Converting BBox to GeoJSON feature should return a Feature GeoJSON, with a geometry with 5 coordinates, sw, se, ne, nw, and sw again and the embedded properties object', () => {
     const feature = BBoxToGeoJSONFeature(testBBox, {
       test: 'testValue',
     });
@@ -125,6 +125,18 @@ describe('Testing BBoxHelper methods', () => {
     );
   });
 
+  test('The SQL sentence generator should use OR for antimeridian-crossing bboxes', () => {
+    const sql = getBBoxSQLSentence(
+      [170, -10, -170, 10],
+      'latitude',
+      'longitude',
+    );
+
+    expect(sql).toBe(
+      'AND latitude <= 10 AND latitude >= -10 AND (longitude >= 170 OR longitude <= -170)',
+    );
+  });
+
   test('The BBox of a geohash should be the same as the BBox of the GeoJSON feature representation of the geohash', () => {
     const geohash = 'ezy';
     const geohashBBox = getGeohashBBox(geohash);
@@ -149,6 +161,21 @@ describe('Testing BBoxHelper methods', () => {
         longitudeAccessor: (item: DatasetItem) => item.longitude,
       }),
     ).toStrictEqual([2, -5, 19, 2]);
+  });
+
+  test('The BBox of an empty dataset should return the world bbox', () => {
+    expect(getDatasetBBox([])).toStrictEqual([-180, -90, 180, 90]);
+  });
+
+  test('The BBox of a dataset should skip leading NaN and undefined items', () => {
+    const dirtyDataset = [
+      { latitude: Number.NaN, longitude: 0 },
+      undefined as unknown as DatasetItem,
+      { latitude: 1, longitude: undefined as unknown as number },
+      ...dataset,
+    ];
+
+    expect(getDatasetBBox(dirtyDataset)).toStrictEqual([2, -5, 19, 2]);
   });
 
   test('A BBox contained in another one should return true for isBBoxInsideBBox method', () => {
@@ -239,10 +266,47 @@ describe('Testing BBoxHelper methods', () => {
   test('Test PostGIS methods', () => {
     const sentence = getBBoxPostGISSentence(testBBox);
     const { sw, se, ne, nw } = enforceLonLatCorners(bboxCorners);
+    const toPoint = ([lon, lat]: [number, number]): string =>
+      `ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326)`;
 
     expect(sentence).toBe(
-      `ST_MAKEPOLYGON(ST_MAKELINE([ST_GEOGPOINT(${sw.toString()}),ST_GEOGPOINT(${nw.toString()}),ST_GEOGPOINT(${ne.toString()}),ST_GEOGPOINT(${se.toString()})]))`,
+      `ST_MakePolygon(ST_MakeLine(ARRAY[${toPoint(sw)}, ${toPoint(se)}, ${toPoint(ne)}, ${toPoint(nw)}, ${toPoint(sw)}]))`,
     );
+  });
+
+  test('PostGIS and GeoJSON helpers reject non-finite bbox coordinates', () => {
+    expect(() => getBBoxPostGISSentence([Number.NaN, 0, 1, 1])).toThrow(
+      'BBox coordinates should be finite numbers',
+    );
+    expect(() =>
+      BBoxToGeoJSONPolygon([0, 0, Number.POSITIVE_INFINITY, 1]),
+    ).toThrow('BBox coordinates should be finite numbers');
+  });
+
+  test('Antimeridian bbox checks work for points, containment, and intersection', () => {
+    const antimeridian: BBox = [170, -10, -170, 10];
+
+    expect(
+      isPointInsideBBox({ latitude: 0, longitude: 175 }, antimeridian),
+    ).toBe(true);
+    expect(
+      isPointInsideBBox({ latitude: 0, longitude: -175 }, antimeridian),
+    ).toBe(true);
+    expect(isPointInsideBBox({ latitude: 0, longitude: 0 }, antimeridian)).toBe(
+      false,
+    );
+
+    expect(isBBoxInsideBBox([172, -5, -172, 5], antimeridian)).toBe(true);
+    expect(isBBoxInsideBBox([172, -5, 179, 5], antimeridian)).toBe(true);
+    expect(isBBoxInsideBBox([-179, -5, -172, 5], antimeridian)).toBe(true);
+    expect(isBBoxInsideBBox([165, -5, -172, 5], antimeridian)).toBe(false);
+    expect(isBBoxInsideBBox(antimeridian, [160, -20, 180, 20])).toBe(false);
+    expect(isBBoxInsideBBox(antimeridian, [-180, -20, 180, 20])).toBe(true);
+
+    expect(doBBoxesIntersect(antimeridian, [175, -5, 179, 5])).toBe(true);
+    expect(doBBoxesIntersect(antimeridian, [-179, -5, -175, 5])).toBe(true);
+    expect(doBBoxesIntersect(antimeridian, [0, -5, 10, 5])).toBe(false);
+    expect(doBBoxesIntersect(antimeridian, [175, -5, -160, 5])).toBe(true);
   });
 });
 
