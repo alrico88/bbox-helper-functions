@@ -1,4 +1,4 @@
-import { convertToWK, parseFromWK } from 'wkt-parser-helper';
+import { geojsonToWkt, wktToGeojson } from 'wkt-parser-helper';
 import { bbox as turfBBox } from '@turf/bbox';
 import { BBoxToGeoJSONPolygon } from './geojson.ts';
 import { checkBBox } from './helpers.ts';
@@ -15,7 +15,7 @@ export function BBoxToWKT(bbox: BBox): string {
 
   const geoJSON = BBoxToGeoJSONPolygon(bbox);
 
-  return convertToWK(geoJSON);
+  return geojsonToWkt(geoJSON);
 }
 
 /**
@@ -25,5 +25,5 @@ export function BBoxToWKT(bbox: BBox): string {
  * @return {BBox} The WKT BBox
  */
 export function getWKTBBox(wkt: string): BBox {
-  return turfBBox(parseFromWK(wkt)) as BBox;
+  return turfBBox(wktToGeojson(wkt)) as BBox;
 }

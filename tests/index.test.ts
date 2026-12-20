@@ -15,7 +15,7 @@ import {
   getBBoxPostGISSentence,
   doBBoxesIntersect,
 } from '../src/index.ts';
-import { convertToWK } from 'wkt-parser-helper';
+import { geojsonToWkt } from 'wkt-parser-helper';
 import { geohashToPolygonFeature } from 'geohash-to-geojson';
 import turfBbox from '@turf/bbox';
 import type { Feature, Polygon } from 'geojson';
@@ -88,7 +88,7 @@ describe('Testing BBoxHelper methods', () => {
   test('Converting BBox to WKT should return the same representation as a polygon with 5 coordinates, sw, se, ne, nw, and sw again', () => {
     const asCorners = BBoxToWKT(testBBox);
 
-    expect(asCorners).toStrictEqual(convertToWK(asPolygon));
+    expect(asCorners).toStrictEqual(geojsonToWkt(asPolygon));
   });
 
   test('Converting BBox to GeoJSON polygon should return a polygon with 5 coordinates, sw, se, ne, nw, and sw again', () => {
@@ -110,7 +110,7 @@ describe('Testing BBoxHelper methods', () => {
   });
 
   test('The BBox representation of a WKT should be equal to the representation of the BBox of its GeoJSON representation', () => {
-    const asWkt = convertToWK(asPolygon);
+    const asWkt = geojsonToWkt(asPolygon);
     const wktBBox = getWKTBBox(asWkt);
     const geojsonBBox = getGeoJSONBBox(asPolygon);
 
